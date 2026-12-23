@@ -87,3 +87,11 @@ html{scroll-padding-top:64px}
 }
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+@media(max-width:900px){
+  .nav{display:flex;visibility:hidden;clip-path:inset(0 0 100% 0);transform:translateY(-16px);transition:clip-path .35s ease,transform .35s ease,visibility .35s}
+  .nav.open{visibility:visible;clip-path:inset(0);transform:none}
+  .burger span{transition:transform .3s ease}
+  .burger[aria-expanded="true"] span:first-child{transform:translateY(4.5px) rotate(45deg)}
+  .burger[aria-expanded="true"] span:last-child{transform:translateY(-4.5px) rotate(-45deg)}
+}
