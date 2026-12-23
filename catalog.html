@@ -1,35 +1,84 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SNEAKERS — Каталог</title><link rel="stylesheet" href="css/catalog.css"><style>
-.header-actions button,.header-actions a{background:none;border:0;color:#111;font-size:24px;cursor:pointer;line-height:1}
+.catalog-nav{gap:8px!important}
+.catalog-nav a{height:36px!important;padding:0 12px;border-radius:12px;background:#eee;justify-content:center;white-space:nowrap;transition:background .3s,color .3s,transform .2s}
+.catalog-nav a.active{background:#111;color:#fff}
+.catalog-nav a.active:after{display:none}
+.catalog-nav a:active,button:active{transform:scale(.93)}
+.header-actions button{background:none;border:0;cursor:pointer;color:#111}
 .header-actions svg{width:22px;height:22px;display:block}
 .search{width:100%;padding:12px 16px;margin-bottom:24px;border:1px solid #ddd;border-radius:24px;font-size:16px}
-.products{grid-template-columns:minmax(0,420px)!important}
-.slides{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory}
-.slides img{flex:0 0 100%;scroll-snap-align:start}
+.products{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))!important}
 .product-image{height:auto!important;aspect-ratio:4/5!important}
+.slides{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.slides img{flex:0 0 100%;scroll-snap-align:start}
+.arrow{position:absolute;top:50%;width:34px;height:34px;margin-top:-17px;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#111;font-size:22px;line-height:1;cursor:pointer;transition:transform .2s}
+.prev{left:8px}.next{right:8px}
+.product-card{animation:up .6s ease both}
+.product-card:nth-child(2){animation-delay:.12s}.product-card:nth-child(3){animation-delay:.24s}
+.favorite.is-active{animation:pop .4s ease}
+.cart-button{transition:background .3s,transform .2s}
+.row{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:10px;margin-bottom:10px;max-width:600px;animation:up .4s ease both}
+.row img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+.row div{flex:1;font-size:14px}
+.row button{width:32px;height:32px;border:0;border-radius:10px;background:#eee;color:#111;font-size:18px}
+#total{font-size:20px;font-weight:700;margin-top:18px}
 [hidden]{display:none!important}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes pop{50%{transform:scale(1.35)}}
+@media(max-width:700px){.products{grid-template-columns:minmax(0,420px)!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head>
-<body><header class="catalog-header"><a class="brand" href="index.html">SNEAKERS</a><nav class="catalog-nav"><a href="index.html">Главная</a><a data-tab="" href="#">Каталог</a><a data-tab="#fav" href="#fav">Избранное</a><a href="index.html#about">О нас</a></nav><div class="header-actions"><button id="search-btn" aria-label="Поиск"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button><a href="#fav" aria-label="Избранное">♡</a></div></header>
-<main class="catalog-main"><input class="search" id="search" type="search" placeholder="Поиск по названию" aria-label="Поиск" hidden><section class="catalog-intro"><p class="eyebrow">SNEAKERS / КОЛЛЕКЦИЯ</p><h1 id="title">Каталог</h1></section>
-<section class="products"><article class="product-card"><div class="product-image"><div class="slides"><img src="images/m1.jpg" alt="Maison Margiela Replica, вид сбоку"><img src="images/m2.jpg" alt="Вид сзади"><img src="images/m3.jpg" alt="Стелька"><img src="images/m4.jpg" alt="Внутри"></div><button class="favorite" aria-label="В избранное" aria-pressed="false">♥</button></div><div class="product-info"><h2>Maison Margiela Replica</h2><p class="color">Белые · листайте фото</p><div class="product-bottom"><strong>11 490 ₽</strong><button class="cart-button">В корзину</button></div></div></article></section><p id="empty" hidden></p></main>
+<body><header class="catalog-header"><a class="brand" href="index.html">SNEAKERS</a><nav class="catalog-nav"><a href="index.html">Главная</a><a data-tab="" href="#">Каталог</a><a data-tab="#fav" href="#fav">Избранное</a><a data-tab="#cart" href="#cart">Корзина <span id="count"></span></a></nav><div class="header-actions"><button id="search-btn" aria-label="Поиск"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button></div></header>
+<main class="catalog-main"><input class="search" id="search" type="search" placeholder="Поиск по названию" aria-label="Поиск" hidden><section class="catalog-intro"><p class="eyebrow">SNEAKERS / КОЛЛЕКЦИЯ</p><h1 id="title">Каталог</h1></section><section class="products" id="list"></section><section id="cart"></section><p id="empty" hidden></p></main>
 <script>
-const $=s=>document.querySelector(s),card=$('.product-card'),fav=$('.favorite'),search=$('#search');
-let liked=false;try{liked=localStorage.getItem('fav-margiela')==='1'}catch(e){}
+const items=[
+ {id:'margiela',name:'Maison Margiela Replica',price:11490,p:'m'},
+ {id:'golden',name:'Golden Goose Black',price:24990,p:'g'},
+ {id:'puma',name:'Puma Suede XL',price:9990,p:'p'}
+];
+const $=s=>document.querySelector(s),money=n=>n.toLocaleString('ru-RU')+' ₽';
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let fav=load('fav',[]),cart=load('cart',{});
+$('#list').innerHTML=items.map(i=>`<article class="product-card" data-id="${i.id}"><div class="product-image"><div class="slides">${[1,2,3,4].map(n=>`<img src="images/${i.p}${n}.jpg" alt="${i.name}, фото ${n}">`).join('')}</div><button class="arrow prev" aria-label="Назад">‹</button><button class="arrow next" aria-label="Вперёд">›</button><button class="favorite" aria-label="В избранное">♥</button></div><div class="product-info"><h2>${i.name}</h2><div class="product-bottom"><strong>${money(i.price)}</strong><button class="cart-button">В корзину</button></div></div></article>`).join('');
 function render(){
-  const tab=location.hash==='#fav'?'#fav':'',q=search.value.trim().toLowerCase();
-  const found=card.querySelector('h2').textContent.toLowerCase().includes(q);
-  const show=found&&(!tab||liked);
-  card.hidden=!show;
-  $('#empty').hidden=show;
-  $('#empty').textContent=found?'В избранном пока пусто. Нажмите ♥ на товаре.':'Ничего не найдено';
-  $('#title').textContent=tab?'Избранное':'Каталог';
-  fav.classList.toggle('is-active',liked);fav.setAttribute('aria-pressed',liked);
-  document.querySelectorAll('[data-tab]').forEach(a=>a.classList.toggle('active',a.dataset.tab===tab));
+ const tab=['#fav','#cart'].includes(location.hash)?location.hash:'',q=$('#search').value.trim().toLowerCase();
+ let shown=0,count=0,total=0,rows='';
+ document.querySelectorAll('.product-card').forEach(c=>{
+  const i=items.find(x=>x.id===c.dataset.id),liked=fav.includes(i.id);
+  c.hidden=tab==='#cart'||(tab==='#fav'&&!liked)||!i.name.toLowerCase().includes(q);
+  if(!c.hidden)shown++;
+  c.querySelector('.favorite').classList.toggle('is-active',liked);
+ });
+ items.forEach(i=>{
+  const n=cart[i.id]||0;if(!n)return;
+  count+=n;total+=n*i.price;
+  if(i.name.toLowerCase().includes(q))rows+=`<div class="row" data-id="${i.id}"><img src="images/${i.p}1.jpg" alt=""><div><b>${i.name}</b><br>${money(i.price)}</div><button data-d="-1">−</button><span>${n}</span><button data-d="1">+</button></div>`;
+ });
+ $('#cart').innerHTML=tab==='#cart'&&rows?rows+`<p id="total">Итого: ${money(total)}</p>`:'';
+ $('#count').textContent=count||'';
+ $('#empty').hidden=tab==='#cart'?!!rows:shown>0;
+ $('#empty').textContent=q?'Ничего не найдено':tab==='#cart'?'Корзина пуста':'В избранном пока пусто';
+ $('#title').textContent=tab==='#cart'?'Корзина':tab?'Избранное':'Каталог';
+ document.querySelectorAll('[data-tab]').forEach(a=>a.classList.toggle('active',a.dataset.tab===tab));
 }
-fav.onclick=()=>{liked=!liked;try{localStorage.setItem('fav-margiela',liked?'1':'0')}catch(e){}render()};
-$('#search-btn').onclick=()=>{search.hidden=!search.hidden;if(search.hidden)search.value='';else search.focus();render()};
-search.oninput=render;
+$('main').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const c=b.closest('[data-id]'),id=c.dataset.id;
+ if(b.matches('.arrow')){
+  const s=c.querySelector('.slides'),w=s.clientWidth,n=Math.round(s.scrollLeft/w)+(b.matches('.next')?1:-1);
+  s.scrollTo({left:((n+4)%4)*w});return;
+ }
+ if(b.matches('.favorite'))fav=fav.includes(id)?fav.filter(x=>x!==id):[...fav,id];
+ else{
+  cart[id]=Math.max(0,(cart[id]||0)+Number(b.dataset.d||1));
+  if(b.matches('.cart-button')){b.textContent='Добавлено ✓';b.classList.add('added');setTimeout(()=>{b.textContent='В корзину';b.classList.remove('added')},1200)}
+ }
+ save('fav',fav);save('cart',cart);render();
+};
+$('#search-btn').onclick=()=>{const s=$('#search');s.hidden=!s.hidden;if(s.hidden)s.value='';else s.focus();render()};
+$('#search').oninput=render;
 addEventListener('hashchange',render);
-$('.cart-button').onclick=e=>{e.target.textContent='Добавлено ✓';e.target.classList.add('added')};
 render();
 </script></body></html>
