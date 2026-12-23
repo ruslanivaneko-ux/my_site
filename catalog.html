@@ -29,9 +29,16 @@
 @media(max-width:700px){.products{grid-template-columns:minmax(0,420px)!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 #count:not(:empty){margin-left:6px;font-weight:700}
+#empty{text-align:center;font-size:18px;font-weight:700;margin-top:8px}
+#weed{position:relative;height:130px;margin-top:40px;overflow:hidden;border-bottom:2px solid #ddd}
+.roll{position:absolute;bottom:4px;left:-100px;animation:go 6s linear infinite}
+.roll svg{display:block;animation:spin 1.6s linear infinite,hop .8s ease-in-out infinite alternate}
+@keyframes go{to{left:100%}}
+@keyframes spin{from{rotate:0deg}to{rotate:360deg}}
+@keyframes hop{from{translate:0 0}to{translate:0 -22px}}
 </style></head>
 <body><header class="catalog-header"><a class="brand" href="index.html">SNEAKERS</a><nav class="catalog-nav"><a href="index.html">Главная</a><a data-tab="" href="#">Каталог</a><a data-tab="#fav" href="#fav" aria-label="Избранное"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.800A4.500 4.500 0 0 1 20 9c0 6-8 11-8 11z"/></svg></a><a data-tab="#cart" href="#cart" aria-label="Корзина"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 3h3l3 12h10l3-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg><span id="count"></span></a></nav><div class="header-actions"><button id="search-btn" aria-label="Поиск"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button></div></header>
-<main class="catalog-main"><input class="search" id="search" type="search" placeholder="Поиск по названию" aria-label="Поиск" hidden><section class="catalog-intro"><p class="eyebrow">SNEAKERS / КОЛЛЕКЦИЯ</p><h1 id="title">Каталог</h1></section><section class="products" id="list"></section><section id="cart"></section><p id="empty" hidden></p></main>
+<main class="catalog-main"><input class="search" id="search" type="search" placeholder="Поиск по названию" aria-label="Поиск" hidden><section class="catalog-intro"><p class="eyebrow">SNEAKERS / КОЛЛЕКЦИЯ</p><h1 id="title">Каталог</h1></section><section class="products" id="list"></section><section id="cart"></section><p id="empty" hidden></p><div id="weed" aria-hidden="true" hidden><div class="roll"><svg viewBox="0 0 100 100" width="90" height="90" fill="none" stroke="#a9875a" stroke-width="1.6"><ellipse cx="51" cy="51" rx="35" ry="26" transform="rotate(43 50 50)"/><ellipse cx="49" cy="48" rx="42" ry="12" transform="rotate(12 50 50)"/><ellipse cx="50" cy="51" rx="42" ry="24" transform="rotate(179 50 50)"/><ellipse cx="50" cy="51" rx="42" ry="29" transform="rotate(27 50 50)"/><ellipse cx="51" cy="49" rx="41" ry="14" transform="rotate(121 50 50)"/><ellipse cx="51" cy="52" rx="37" ry="35" transform="rotate(6 50 50)"/><ellipse cx="52" cy="50" rx="36" ry="36" transform="rotate(129 50 50)"/><ellipse cx="48" cy="48" rx="31" ry="35" transform="rotate(168 50 50)"/><ellipse cx="49" cy="50" rx="39" ry="23" transform="rotate(174 50 50)"/><ellipse cx="51" cy="52" rx="38" ry="21" transform="rotate(69 50 50)"/><ellipse cx="53" cy="51" rx="42" ry="36" transform="rotate(123 50 50)"/><ellipse cx="52" cy="50" rx="44" ry="34" transform="rotate(29 50 50)"/><ellipse cx="50" cy="49" rx="42" ry="17" transform="rotate(128 50 50)"/><ellipse cx="48" cy="52" rx="44" ry="34" transform="rotate(11 50 50)"/><ellipse cx="52" cy="52" rx="34" ry="16" transform="rotate(74 50 50)"/><ellipse cx="51" cy="49" rx="31" ry="28" transform="rotate(8 50 50)"/></svg></div></div></main>
 <script>
 const items=[
  {id:'margiela',name:'Maison Margiela Replica',price:11490,p:'m'},
@@ -60,7 +67,10 @@ function render(){
  $('#cart').innerHTML=tab==='#cart'&&rows?rows+`<p id="total">Итого: ${money(total)}</p>`:'';
  $('#count').textContent=count||'';
  $('#empty').hidden=tab==='#cart'?!!rows:shown>0;
- $('#empty').textContent=q?'Ничего не найдено':tab==='#cart'?'Корзина пуста':'В избранном пока пусто';
+ $('#empty').textContent=q?'Ничего не найдено':tab==='#cart'?'В корзине пока пусто':'В избранном пока пусто';
+ const bare=!!tab&&!q&&!$('#empty').hidden;
+ $('#weed').hidden=!bare;
+ $('.catalog-intro').hidden=bare;
  $('#title').textContent=tab==='#cart'?'Корзина':tab?'Избранное':'Каталог';
  document.querySelectorAll('[data-tab]').forEach(a=>a.classList.toggle('active',a.dataset.tab===tab));
 }
