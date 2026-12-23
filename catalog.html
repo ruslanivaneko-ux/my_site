@@ -1,9 +1,35 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SNEAKERS — Каталог</title><link rel="stylesheet" href="css/catalog.css"></head>
-<body><header class="catalog-header"><a class="brand" href="index.html">SNEAKERS</a><nav class="catalog-nav"><a href="index.html">Главная</a><a class="active" href="catalog.html">Каталог</a><a href="index.html#about">О нас</a></nav><div class="header-actions"><span>⌕</span><span>♡</span><span>♧</span></div></header>
-<main class="catalog-main"><div class="breadcrumbs"><a href="index.html">Главная</a><span>/</span><span>Каталог</span></div><section class="catalog-intro"><p class="eyebrow">SNEAKERS / КОЛЛЕКЦИЯ</p><h1>Каталог</h1><p>Подбери свою пару на каждый день.</p></section>
-<section class="products" aria-label="Каталог кроссовок">
-<article class="product-card"><div class="product-image"><img src="images/lanvin.jpg" alt="Кроссовки Lanvin"><span class="tag">Хит</span><button class="favorite" aria-label="Добавить в избранное" aria-pressed="false">♥</button></div><div class="product-info"><h2>Lanvin</h2><p class="color">Коллекция sneakers</p><div class="product-bottom"><strong>12 990 ₽</strong><button class="cart-button">В корзину</button></div></div></article>
-<article class="product-card"><div class="product-image"><img src="images/margiela.jpg" alt="Обувь Maison Margiela"><span class="tag">New</span><button class="favorite" aria-label="Добавить в избранное" aria-pressed="false">♥</button></div><div class="product-info"><h2>Maison Margiela</h2><p class="color">Коллекция sneakers</p><div class="product-bottom"><strong>11 490 ₽</strong><button class="cart-button">В корзину</button></div></div></article>
-<article class="product-card"><div class="product-image"><img src="images/balenciaga.jpg" alt="Коллекция Balenciaga"><span class="tag">Хит</span><button class="favorite" aria-label="Добавить в избранное" aria-pressed="false">♥</button></div><div class="product-info"><h2>Balenciaga</h2><p class="color">Коллекция sneakers</p><div class="product-bottom"><strong>10 990 ₽</strong><button class="cart-button">В корзину</button></div></div></article></section><p class="demo-note">Цены и карточки пока демонстрационные — их можно заменить на реальные товары.</p></main>
-<script>document.querySelectorAll('.favorite').forEach(b=>b.addEventListener('click',()=>{let on=b.getAttribute('aria-pressed')==='true';b.setAttribute('aria-pressed',String(!on));b.classList.toggle('is-active',!on)}));document.querySelectorAll('.cart-button').forEach(b=>b.addEventListener('click',()=>{b.textContent='Добавлено ✓';b.classList.add('added')}));</script></body></html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SNEAKERS — Каталог</title><link rel="stylesheet" href="css/catalog.css"><style>
+.header-actions button,.header-actions a{background:none;border:0;color:#111;font-size:24px;cursor:pointer;line-height:1}
+.header-actions svg{width:22px;height:22px;display:block}
+.search{width:100%;padding:12px 16px;margin-bottom:24px;border:1px solid #ddd;border-radius:24px;font-size:16px}
+.products{grid-template-columns:minmax(0,420px)!important}
+.slides{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory}
+.slides img{flex:0 0 100%;scroll-snap-align:start}
+.product-image{height:auto!important;aspect-ratio:4/5!important}
+[hidden]{display:none!important}
+</style></head>
+<body><header class="catalog-header"><a class="brand" href="index.html">SNEAKERS</a><nav class="catalog-nav"><a href="index.html">Главная</a><a data-tab="" href="#">Каталог</a><a data-tab="#fav" href="#fav">Избранное</a><a href="index.html#about">О нас</a></nav><div class="header-actions"><button id="search-btn" aria-label="Поиск"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button><a href="#fav" aria-label="Избранное">♡</a></div></header>
+<main class="catalog-main"><input class="search" id="search" type="search" placeholder="Поиск по названию" aria-label="Поиск" hidden><section class="catalog-intro"><p class="eyebrow">SNEAKERS / КОЛЛЕКЦИЯ</p><h1 id="title">Каталог</h1></section>
+<section class="products"><article class="product-card"><div class="product-image"><div class="slides"><img src="images/m1.jpg" alt="Maison Margiela Replica, вид сбоку"><img src="images/m2.jpg" alt="Вид сзади"><img src="images/m3.jpg" alt="Стелька"><img src="images/m4.jpg" alt="Внутри"></div><button class="favorite" aria-label="В избранное" aria-pressed="false">♥</button></div><div class="product-info"><h2>Maison Margiela Replica</h2><p class="color">Белые · листайте фото</p><div class="product-bottom"><strong>11 490 ₽</strong><button class="cart-button">В корзину</button></div></div></article></section><p id="empty" hidden></p></main>
+<script>
+const $=s=>document.querySelector(s),card=$('.product-card'),fav=$('.favorite'),search=$('#search');
+let liked=false;try{liked=localStorage.getItem('fav-margiela')==='1'}catch(e){}
+function render(){
+  const tab=location.hash==='#fav'?'#fav':'',q=search.value.trim().toLowerCase();
+  const found=card.querySelector('h2').textContent.toLowerCase().includes(q);
+  const show=found&&(!tab||liked);
+  card.hidden=!show;
+  $('#empty').hidden=show;
+  $('#empty').textContent=found?'В избранном пока пусто. Нажмите ♥ на товаре.':'Ничего не найдено';
+  $('#title').textContent=tab?'Избранное':'Каталог';
+  fav.classList.toggle('is-active',liked);fav.setAttribute('aria-pressed',liked);
+  document.querySelectorAll('[data-tab]').forEach(a=>a.classList.toggle('active',a.dataset.tab===tab));
+}
+fav.onclick=()=>{liked=!liked;try{localStorage.setItem('fav-margiela',liked?'1':'0')}catch(e){}render()};
+$('#search-btn').onclick=()=>{search.hidden=!search.hidden;if(search.hidden)search.value='';else search.focus();render()};
+search.oninput=render;
+addEventListener('hashchange',render);
+$('.cart-button').onclick=e=>{e.target.textContent='Добавлено ✓';e.target.classList.add('added')};
+render();
+</script></body></html>
